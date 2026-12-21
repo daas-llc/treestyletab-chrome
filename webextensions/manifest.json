@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
-  "version": "4.5.1",
+  "version": "0.1.0",
   "author": "Tree Style Tab for Chrome Contributors (based on Tree Style Tab by YUKI \"Piro\" Hiroshi)",
   "description": "__MSG_extensionDescription__",
   "minimum_chrome_version": "120",

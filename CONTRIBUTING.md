@@ -90,4 +90,4 @@ TITLE
 2. Keep each PR focused on a single cohesive change.
 3. Fill out `.github/PULL_REQUEST_TEMPLATE.md` completely.
 4. Wait for the `CI` workflow (`make lint`, `make knip`, `make test-unit`, `make all`, and package hygiene checks) to pass before merging.
-5. For releases, bump `version` in `webextensions/manifest.json` and add a corresponding entry in `CHROMEWEBSTORE.md` Version History. Merging a version bump to `main` triggers the automated release workflow.
+5. For releases, run `make set-version VERSION=x.y.z` (using `webextensions/manifest.json` as the single source of truth synced to `webextensions/package.json`, `webextensions/package-lock.json`, and `CHROMEWEBSTORE.md`), add a corresponding row in `CHROMEWEBSTORE.md` Version History, and verify with `make check-version`. Merging a version bump to `main` triggers the automated release workflow.

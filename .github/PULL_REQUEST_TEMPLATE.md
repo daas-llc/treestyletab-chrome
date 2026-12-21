@@ -21,4 +21,4 @@
 - [ ] `make lint`, `make test-unit`, and `make all` pass locally (`make knip` reviewed if applicable)
 - [ ] Updated `CHROMEWEBSTORE.md` / `PRIVACY.md` if permissions, storage, or user-facing behavior changed
 - [ ] Verified no Incognito data leakage, `eval`/`new Function`, or unvalidated messaging handlers were introduced
-- [ ] Updated `version` in `webextensions/manifest.json` if this PR cuts a release
+- [ ] Updated version via `make set-version VERSION=x.y.z` and added a `CHROMEWEBSTORE.md` Version History row if this PR cuts a release
