@@ -140,9 +140,15 @@ export default class InContentPanelController {
   // The generated name is user-unfriendly, this aims to guard your privacy.
   generateOneTimeCustomElementName() {
     const alphabets = 'abcdefghijklmnopqrstuvwxyz';
-    const bytes = crypto.getRandomValues(new Uint8Array(1));
-    const prefix = alphabets[bytes[0] % alphabets.length];
-    return `${prefix}-${crypto.randomUUID()}`;
+    const maxUnbiased = 256 - (256 % alphabets.length);
+    const buffer = new Uint8Array(1);
+    while (true) {
+      crypto.getRandomValues(buffer);
+      if (buffer[0] >= maxUnbiased)
+        continue;
+      const prefix = alphabets[buffer[0] % alphabets.length];
+      return `${prefix}-${crypto.randomUUID()}`;
+    }
   }
 
   // S.1.1. Injects the MANAGER and IMPL into the TAB

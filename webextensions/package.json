@@ -8,14 +8,14 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "devDependencies": {
-    "@babel/core": "^7.26.0",
+    "@babel/core": "^7.29.21",
     "@babel/eslint-parser": "^7.25.9",
     "@eslint/compat": "^1.2.4",
-    "@prantlf/jsonlint": "^16.1.0",
+    "@prantlf/jsonlint": "^17.0.1",
     "@resvg/resvg-js": "^2.6.2",
     "babel-plugin-module-resolver": "^5.0.0",
     "confusing-browser-globals": "^1.0.11",
-    "dompurify": "^3.4.1",
+    "dompurify": "^3.5.2",
     "eslint": "^9.17.0",
     "eslint-import-resolver-babel-module": "^5.3.2",
     "eslint-plugin-import": "^2.20.1",
@@ -29,6 +29,9 @@
     "codemirror": "^5.57.0"
   },
   "overrides": {
-    "minimist": ">=1.2.6"
+    "minimist": ">=1.2.6",
+    "@prantlf/jsonlint": {
+      "ajv": "^8.18.0"
+    }
   }
 }

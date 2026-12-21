@@ -1329,7 +1329,7 @@ export function unquoteCSSString(value) {
 }
 
 export function sanitizeForRegExpSource(source) { // https://stackoverflow.com/questions/6300183/sanitize-string-of-regex-characters-before-regexp-build
-  return source.replace(/[#-.]|[[-^]|[?|{}]/g, '\\$&');
+  return source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 export function sanitizeAccesskeyMark(label) {

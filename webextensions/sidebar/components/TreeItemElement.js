@@ -74,7 +74,7 @@ export class TreeItemElement extends HTMLElement {
   }
 
   get IGNORE_CLASSES_MATCHER() {
-    return this._IGNORE_CLASSES_MATCHER ||= new RegExp(`(^|\s)(tab|${Constants.kTAB_STATE_HAS_ACTIVE_SUBSTANCE}|${Constants.kTAB_STATE_SPLIT_VIEW})($|\s)`, 'g');
+    return this._IGNORE_CLASSES_MATCHER ||= new RegExp(`(^|\\s)(tab|${Constants.kTAB_STATE_HAS_ACTIVE_SUBSTANCE}|${Constants.kTAB_STATE_SPLIT_VIEW})(?=\\s|$)`, 'g');
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
