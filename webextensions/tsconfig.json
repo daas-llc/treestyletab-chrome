@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "noEmit": true,
+    "paths": {
+      "/common/*": ["./common/*"],
+      "/background/*": ["./background/*"],
+      "/sidebar/*": ["./sidebar/*"],
+      "/options/*": ["./options/*"],
+      "/extlib/*": ["./extlib/*"],
+      "/resources/*": ["./resources/*"]
+    }
+  }
+}

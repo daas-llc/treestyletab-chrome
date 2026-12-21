@@ -1,0 +1,21 @@
+# Build artifacts
+dist/
+*.zip
+*.xpi
+*.crx
+*.pem
+
+# Dependencies
+node_modules/
+webextensions/node_modules/
+tests/node_modules/
+
+# Generated extlib / icons
+webextensions/extlib/*
+!webextensions/extlib/.gitkeep
+webextensions/resources/icons/chrome/
+
+# OS / editor
+.DS_Store
+*.swp
+*~

@@ -1,0 +1,267 @@
+/*
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+*/
+
+// Test only module for tests of tabs and trees: commands to operate and to
+// observe tabs. Test procedures themselves are written in the Node side.
+import { configs } from '/common/common.js';
+import * as Constants from '/common/constants.js';
+import * as TabsUpdate from '/common/tabs-update.js';
+import * as TSTAPI from '/common/tst-api.js';
+import { Tab } from '/common/TreeItem.js';
+import { inspectElement, dragElement, dragAndDrop } from './test-dom-operations.js';
+import * as Tree from './tree.js';
+import * as TreeTransaction from './tree-transaction.js';
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+const NO_RESET_CONFIG_KEYS = new Set([
+  'debug',
+  'logFor',
+  'style', // prevent reloading of the background page
+  'useCachedTree', // prevent reloading of the background page
+]);
+
+let lastEventAt = 0;
+for (const event of ['onCreated', 'onRemoved', 'onMoved', 'onUpdated', 'onActivated', 'onAttached', 'onDetached']) {
+  browser.tabs[event].addListener(() => { lastEventAt = Date.now(); });
+}
+
+let lastConfigChangeAt = 0;
+browser.storage.onChanged.addListener(changes => {
+  if (Object.keys(changes).some(key => !key.startsWith('test')))
+    lastConfigChangeAt = Date.now();
+});
+
+async function getTabs(windowId) {
+  const tabs = await browser.tabs.query(windowId ? { windowId } : {});
+  return tabs.map(({ id, windowId, index, active, hidden, discarded, pinned, openerTabId, cookieStoreId, splitViewId, groupId, status, url }) => {
+    const tracked = Tab.get(id);
+    return {
+      id, windowId, index, active, hidden, discarded, pinned, openerTabId, cookieStoreId, splitViewId, groupId, status,
+      url:                 url.slice(0, 120),
+      parentId:            tracked?.$TST.parent?.id || null,
+      states:              tracked ? Array.from(tracked.$TST.states).sort().join(' ') : '',
+      muted:               !!tracked?.$TST.muted,
+      maybeMuted:          !!tracked?.$TST.maybeMuted,
+      nearestLoadedTab:    tracked?.$TST.nearestLoadedTab?.id || null,
+      nearestLoadedInTree: tracked?.$TST.nearestLoadedTabInTree?.id || null,
+    };
+  });
+}
+
+// Waits until there is no change of tabs and the tree in the "quiet" period.
+async function settle({ quiet = 300, timeout = 5000 } = {}) {
+  const startAt = Date.now();
+  let lastState;
+  let changedAt = startAt;
+  while (Date.now() - startAt < timeout) {
+    const state = JSON.stringify(await getTabs().catch(_error => null));
+    if (state !== lastState) {
+      lastState = state;
+      changedAt = Date.now();
+    }
+    if (Date.now() - Math.max(changedAt, lastEventAt) >= quiet)
+      return true;
+    await wait(25);
+  }
+  return false;
+}
+
+async function openRelay() {
+  const url = browser.runtime.getURL('/background/test-relay.html');
+  await browser.tabs.create({ url, active: false });
+  for (let i = 0; i < 200; i++) {
+    await wait(50);
+    if ((await browser.tabs.query({})).some(tab => tab.title == 'test relay ready'))
+      return;
+  }
+  throw new Error('cannot open the relay page');
+}
+
+// a tree transaction kept open until it is finished by a test
+let mHeldTransaction = null;
+
+export const commands = {
+  // Attaches a tab in a transaction, and keeps it open like a slow operation.
+  async startTreeTransaction({ childId, parentId }) {
+    let finish;
+    const gate = new Promise((resolve, reject) => finish = error => error ? reject(error) : resolve());
+    const done = TreeTransaction.run(async () => {
+      await Tree.attachTabTo(Tab.get(childId), Tab.get(parentId), { dontMove: true, broadcast: true });
+      await gate;
+    }).catch(error => error.message);
+    mHeldTransaction = { finish, done };
+  },
+  // Finishes the transaction, with an error if "fail" is true.
+  async finishTreeTransaction({ fail }) {
+    const { finish, done } = mHeldTransaction;
+    mHeldTransaction = null;
+    finish(fail ? new Error('failure for a test') : null);
+    await done;
+  },
+  async environment() {
+    await configs.$loaded;
+    await openRelay(); // in the initial window, which is never closed by tests
+    return {
+      constants: Object.fromEntries(Object.entries({ ...Constants, ...TSTAPI })
+        .filter(([key, value]) => (/^k[A-Z]/.test(key) && /^(number|string)$/.test(typeof value)) || key == 'kSHORTHAND_URIS')),
+      timings: {
+        tabBunchesDetectionTimeout:          configs.$default.tabBunchesDetectionTimeout,
+        tabBunchesDetectionDelayOnNewWindow: configs.$default.tabBunchesDetectionDelayOnNewWindow,
+      },
+      origin: window.location.origin,
+    };
+  },
+  // Applies values, and default values to others if "reset" is true.
+  async configure({ values, reset }) {
+    const expected = reset ?
+      Object.fromEntries(Object.entries({ ...configs.$default, ...values })
+        .filter(([key]) => !NO_RESET_CONFIG_KEYS.has(key))) :
+      values;
+    const differs = key => JSON.stringify(configs[key]) != JSON.stringify(expected[key]);
+    for (const key of Object.keys(expected).filter(differs)) {
+      configs[key] = JSON.parse(JSON.stringify(expected[key]));
+    }
+    // wait until changes are notified and observers react to them
+    lastConfigChangeAt = Date.now();
+    while (Date.now() - lastConfigChangeAt < 50) {
+      await wait(10);
+    }
+    // Only specified values are checked, because TST itself updates some others.
+    const reverted = Object.keys(values).filter(differs);
+    if (reverted.length > 0)
+      throw new Error(`configs are reverted: ${reverted}`);
+  },
+  async getConfig({ key }) {
+    return configs[key];
+  },
+  // calls a WebExtensions API like "tabs.create"
+  async api({ method, args }) {
+    const [namespace, name] = method.split('.');
+    const result = await browser[namespace][name](...args);
+    return result === undefined ? null :
+      method == 'bookmarks.create' ? { id: result.id } :
+        method == 'tabs.group' ? result :
+          method == 'windows.create' ? { id: result.id } :
+            method == 'windows.get' ? { incognito: result.incognito } :
+              method == 'tabs.create' || method == 'tabs.get' ? { id: result.id, url: result.url, index: result.index } :
+                null;
+  },
+  // calls APIs without delays of communications with the Node process
+  async apis({ calls, parallel }) {
+    const call = ({ method, args }) => commands.api({ method, args });
+    if (parallel)
+      return Promise.all(calls.map(call));
+    const results = [];
+    for (const params of calls) {
+      results.push(await call(params));
+    }
+    return results;
+  },
+  // opens tabs one by one, with openers specified with ids or names of tabs
+  // opened by this command
+  async openTabs({ definitions }) {
+    const ids = {};
+    for (const { name, opener, params } of definitions) {
+      if (opener)
+        params.openerTabId = typeof opener == 'number' ? opener : ids[opener];
+      ids[name] = (await browser.tabs.create(params)).id;
+      await settle({ quiet: 50 });
+    }
+    return ids;
+  },
+  async tabs({ windowId }) {
+    return getTabs(windowId);
+  },
+  async settle(options) {
+    return settle(options);
+  },
+  // inspects an element in a sidebar page, and dispatches events to it
+  async sidebarDom({ windowId, selector, shadow, events }) {
+    // the actual sidebar of the window, or a sidebar page opened in another window
+    const view = browser.extension.getViews({ type: 'sidebar', windowId })[0] ||
+      browser.extension.getViews().find(view =>
+        view.location.pathname.startsWith('/sidebar/') &&
+        new URLSearchParams(view.location.search).get('windowId') == windowId);
+    if (!view)
+      throw new Error('no sidebar page');
+    return inspectElement(view, { selector, shadow, events });
+  },
+  // Destroys an in-content panel while it is still being shown, and returns
+  // errors raised after that.
+  async destroyPanelWhileShowing({ params }) {
+    const { default: TabPreviewPanel } = await import('/resources/module/TabPreviewPanel.js');
+    const errors = [];
+    const onError = event => errors.push(event.message);
+    window.addEventListener('error', onError);
+    const root = document.body.appendChild(document.createElement('div'));
+    try {
+      const panel = new TabPreviewPanel(root);
+      const shown = panel.handleMessage({
+        type:      `treestyletab:${panel.type}:show`,
+        targetId:  1,
+        timestamp: Date.now(),
+        ...params,
+        ...(params.delay ? { waitInitialShowUntil: Date.now() + params.delay } : {}),
+      }).catch(error => errors.push(error.message));
+      if (!params.delay)
+        await shown;
+      panel.destroy();
+      await shown;
+      await wait(1000);
+      return errors;
+    }
+    finally {
+      window.removeEventListener('error', onError);
+      root.remove();
+    }
+  },
+  // Starts dragging of an element in the sidebar with a synthesized event,
+  // because drag sessions cannot be started by emulated mouse operations.
+  // Returns data set to the drag session.
+  async sidebarDrag({ windowId, selector, shadow, init }) {
+    const view = browser.extension.getViews({ type: 'sidebar', windowId })[0] ||
+      browser.extension.getViews().find(view =>
+        view.location.pathname.startsWith('/sidebar/') &&
+        new URLSearchParams(view.location.search).get('windowId') == windowId);
+    return dragElement(view, { selector, shadow, init });
+  },
+  async sidebarDragAndDrop({ windowId, ...params }) {
+    const view = browser.extension.getViews().find(view =>
+      view.location.pathname.startsWith('/sidebar/') &&
+      new URLSearchParams(view.location.search).get('windowId') == windowId);
+    return dragAndDrop(view, params);
+  },
+  // reloads a sidebar page opened in a window
+  async reloadSidebarPage({ windowId }) {
+    const view = browser.extension.getViews().find(view =>
+      view.location.pathname.startsWith('/sidebar/') &&
+      new URLSearchParams(view.location.search).get('windowId') == windowId);
+    if (!view)
+      throw new Error('no sidebar page');
+    setTimeout(() => view.location.reload(), 0);
+  },
+  // Applies a new favicon to a tab as if it was notified by Firefox.
+  async setFavIconUrl({ tabId, favIconUrl }) {
+    const tab = Tab.get(tabId);
+    tab.favIconUrl = favIconUrl;
+    TabsUpdate.updateTab(tab, { favIconUrl });
+  },
+  async reload() {
+    setTimeout(() => browser.runtime.reload(), 500);
+  },
+  // sends a message to TST from another page
+  async sendMessage({ message, sanitizedTab, wait: shouldWait = true }) {
+    if (sanitizedTab)
+      message.tab = Tab.get(sanitizedTab).$TST.sanitized;
+    const sent = browser.runtime.sendMessage({ type: 'test:relay', message });
+    if (!shouldWait) {
+      sent.catch(console.error);
+      return null;
+    }
+    return (await sent) ?? null;
+  },
+};

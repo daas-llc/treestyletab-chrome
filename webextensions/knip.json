@@ -1,0 +1,40 @@
+{
+  "$schema": "https://unpkg.com/knip@latest/schema.json",
+  "entry": [
+    "background/index.js",
+    "background/service-worker.js",
+    "compat/hover-drawer.js",
+    "sidebar/index.js",
+    "common/handle-accel-key.js",
+    "options/init.js",
+    "resources/group-tab.js",
+    "resources/dialog/AutoGroupNewTabsDialog.js",
+    "resources/dialog/BookmarkTabsDialog.js",
+    "resources/dialog/ConfirmToCloseTabsDialog.js",
+    "resources/dialog/EditContextualIdentityDialog.js",
+    "resources/dialog/ShareQRCodeDialog.js",
+    "resources/module/logs.js",
+    "resources/module/manage-containers.js",
+    "resources/module/protocol-handler.js",
+    "resources/module/startup.js",
+    "tools/*.mjs"
+  ],
+  "project": [
+    "background/**/*.js",
+    "compat/**/*.js",
+    "sidebar/**/*.js",
+    "common/**/*.js",
+    "options/**/*.js",
+    "resources/**/*.js",
+    "tools/**/*.mjs"
+  ],
+  "paths": {
+    "/*": ["./*"]
+  },
+  "ignoreDependencies": [
+    "codemirror",
+    "dompurify",
+    "morphdom",
+    "@prantlf/jsonlint"
+  ]
+}

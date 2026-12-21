@@ -1,0 +1,222 @@
+@charset "UTF-8";
+/*
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+*/
+
+tab-favicon {
+  display: inline-block;
+  font-size: var(--favicon-size);
+  height: var(--favicon-size);
+  margin-block: 0;
+  margin-inline: 0;
+  max-height: var(--favicon-size);
+  max-width: var(--favicon-size);
+  min-height: var(--favicon-size);
+  min-width: var(--favicon-size);
+  padding-block: 0;
+  padding-inline: 0;
+  position: relative;
+  white-space: pre;
+  width: var(--favicon-size);
+  z-index: var(--tab-base-z-index);
+
+  --favicon-base-z-index:            20;
+  --favicon-preferred-image-z-index: 100;
+
+  tab-item &,
+  tab-item & * {
+    vertical-align: baseline;
+  }
+  tab-item & * {
+    position: relative;
+    z-index: var(--favicon-base-z-index);
+  }
+}
+
+.favicon-image {
+  max-height: var(--favicon-size);
+  max-width: var(--favicon-size);
+
+  :root.chrome tab-item-substance[data-current-uri^="chrome://newtab"] & {
+    @media (prefers-color-scheme: dark) {
+      filter: invert(1) brightness(1.1);
+    }
+  }
+
+  /* https://searchfox.org/mozilla-central/rev/b7b6aa5e8ffc27bc70d4c129c95adc5921766b93/browser/themes/shared/tabbrowser/tabs.css#466-503 */
+  :root.fade-out-pending-tabs tab-item-substance.pending &,
+  :root.fade-out-discarded-tabs tab-item-substance:not(.pending).discarded & {
+    filter: grayscale(100%);
+    @media (prefers-color-scheme: dark) {
+      filter: grayscale(100%) invert();
+    }
+    opacity: 0.5;
+    transition-property: filter, opacity;
+    transition-duration: 1s;
+  }
+  :root.fade-out-pending-tabs tab-item-substance:not(.pending) &,
+  :root.fade-out-discarded-tabs tab-item-substance:not(.pending) & {
+    transition: none;
+  }
+}
+
+.favicon-builtin::before,
+.favicon-sharing-state::before,
+.favicon-sticky-state::after {
+  -moz-context-properties: fill;
+  background: url("/resources/icons/defaultFavicon.svg") no-repeat center / 100%;
+  content: "";
+  display: inline-block;
+  fill: var(--tab-text);
+  height: var(--svg-small-icon-size);
+  line-height: 1;
+  margin-block-start: calc((var(--favicon-size) - var(--svg-small-icon-size)) / 2);
+  max-height: var(--favicon-size);
+  max-width: var(--favicon-size);
+  width: var(--svg-small-icon-size);
+}
+:root.simulate-svg-context-fill {
+  .favicon-builtin::before,
+  .favicon-sharing-state::before,
+  .favicon-sticky-state::after {
+    background: var(--tab-text);
+    mask: url("/resources/icons/defaultFavicon.svg") no-repeat center / 100%;
+  }
+}
+
+/* icons of special pages, in the order of priority (the last one wins) */
+tab-item-substance {
+  &.group-tab { --favicon-builtin-image: url("/resources/icons/folder.svg"); }
+
+  :root:not(.chrome) &[data-current-uri^="chrome:"] { --favicon-builtin-image: url("/resources/icons/defaultFavicon.svg"); }
+  &[data-current-uri^="about:addons"] { --favicon-builtin-image: url("/resources/icons/extensions.svg"); }
+  &[data-current-uri^="about:debugging"] { --favicon-builtin-image: url("/resources/icons/developer.svg"); }
+  &[data-current-uri^="about:devtools-toolbox"] { --favicon-builtin-image: url("/resources/icons/window.svg"); }
+  &[data-current-uri^="about:logins"] { --favicon-builtin-image: url("/resources/icons/lockwise.svg"); }
+  &[data-current-uri^="about:performance"],
+  &[data-current-uri^="about:processes"] { --favicon-builtin-image: url("/resources/icons/performance.svg"); }
+  &[data-current-uri^="about:config"],
+  &[data-current-uri^="about:preferences"] { --favicon-builtin-image: url("/resources/icons/settings.svg"); }
+  &[data-current-uri^="about:privatebrowsing"] { --favicon-builtin-image: url("/resources/icons/privatebrowsing-favicon.svg"); }
+  &[data-current-uri^="about:profiling"] { --favicon-builtin-image: url("/resources/icons/profiler-stopwatch.svg"); }
+  &[data-current-uri^="about:protections"] { --favicon-builtin-image: url("/resources/icons/dashboard.svg"); }
+  &[data-current-uri^="about:robots"] { --favicon-builtin-image: url("/resources/icons/robot.ico"); }
+
+  &[data-current-favicon-uri="chrome://global/skin/icons/blocked.svg"] { --favicon-builtin-image: url("/resources/icons/blocked.svg"); }
+  &[data-current-favicon-uri="chrome://global/skin/icons/info.svg"] { --favicon-builtin-image: url("/resources/icons/info.svg"); }
+  &[data-current-favicon-uri="chrome://global/skin/icons/warning.svg"] { --favicon-builtin-image: url("/resources/icons/warning.svg"); }
+
+  .favicon-builtin::before {
+    background: var(--favicon-builtin-image, url("/resources/icons/defaultFavicon.svg")) no-repeat center / 100%;
+  }
+  :root.simulate-svg-context-fill & .favicon-builtin::before {
+    background: var(--tab-text);
+    mask: var(--favicon-builtin-image, url("/resources/icons/defaultFavicon.svg")) no-repeat center / 100%;
+  }
+}
+
+/* icons having their own colors */
+tab-item-substance:is([data-current-uri^="about:logins"],
+                      [data-current-uri^="about:privatebrowsing"],
+                      [data-current-uri^="about:robots"]) {
+  .favicon-builtin::before,
+  :root.simulate-svg-context-fill & .favicon-builtin::before {
+    background: var(--favicon-builtin-image) no-repeat center / 100%;
+    mask: none;
+  }
+}
+
+
+tab-item-substance.group-tab tab-favicon:not(.error) .favicon-image[src] {
+  bottom: 0;
+  inset-inline-end: 0;
+  max-height: 10px;
+  max-width: 10px;
+  position: absolute;
+  z-index: var(--favicon-preferred-image-z-index);
+}
+
+
+/* the builtin icon is shown instead of the image of the page */
+:root:not(.chrome) tab-item-substance[data-current-uri^="chrome:"],
+tab-item-substance:is([data-current-uri^="about:addons"],
+                      [data-current-uri^="about:config"],
+                      [data-current-uri^="about:debugging"],
+                      [data-current-uri^="about:devtools-toolbox"],
+                      [data-current-uri^="about:logins"],
+                      [data-current-uri^="about:performance"],
+                      [data-current-uri^="about:preferences"],
+                      [data-current-uri^="about:privatebrowsing"],
+                      [data-current-uri^="about:processes"],
+                      [data-current-uri^="about:profiling"],
+                      [data-current-uri^="about:protections"],
+                      [data-current-uri^="about:robots"],
+                      [data-current-favicon-uri="chrome://global/skin/icons/blocked.svg"],
+                      [data-current-favicon-uri="chrome://global/skin/icons/info.svg"],
+                      [data-current-favicon-uri="chrome://global/skin/icons/warning.svg"]) {
+  --favicon-builtin-display: inline-block;
+
+  .favicon-image {
+    display: none !important;
+  }
+}
+/* both of them are shown for group tabs */
+tab-item-substance.group-tab {
+  --favicon-builtin-display: inline-block;
+}
+
+tab-favicon.error .favicon-image,
+.favicon-image:not([src]),
+tab-item-substance.loading .favicon-image,
+tab-item-substance.loading .favicon-builtin::before {
+  display: none !important;
+}
+
+tab-favicon:not(.error) .favicon-image[src] ~ .favicon-builtin::before {
+  display: var(--favicon-builtin-display, none) !important;
+}
+/* hidden also while loading */
+tab-item-substance.loading tab-favicon:not(.error) .favicon-image[src] ~ .favicon-builtin::before {
+  display: none !important;
+}
+
+
+/* Sticky status */
+
+.favicon-sticky-state {
+  --svg-small-icon-size: 12px;
+  inset-inline-start: calc(var(--svg-small-icon-size) - var(--favicon-size));
+  position: absolute;
+  top: calc(var(--svg-small-icon-size) - var(--favicon-size));
+
+  &::before {
+    background: var(--tab-text-inverted);
+    border-radius: 150%;
+    content: "";
+    display: inline-block;
+    height: var(--svg-small-icon-size);
+    inset-inline-start: -10%;
+    opacity: 0.75;
+    position: absolute;
+    top: 10%;
+    transform: scale(1.3, 1.3);
+    width: var(--svg-small-icon-size);
+    z-index: 1;
+  }
+
+  tab-item-substance:not(.sticky) &,
+  tab-item.pinned & {
+    display: none;
+  }
+
+  tab-item-substance.sticky &::after {
+    background-image: url("./icons/pin-12.svg");
+    position: relative;
+    z-index: 2;
+  }
+  :root.simulate-svg-context-fill tab-item-substance.sticky &::after {
+    mask-image: url("./icons/pin-12.svg");
+  }
+}

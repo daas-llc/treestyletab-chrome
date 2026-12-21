@@ -1,0 +1,260 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extensionName__",
+  "version": "4.5.1",
+  "author": "Tree Style Tab for Chrome Contributors (based on Tree Style Tab by YUKI \"Piro\" Hiroshi)",
+  "description": "__MSG_extensionDescription__",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "favicon",
+    "notifications",
+    "readingList",
+    "scripting",
+    "search",
+    "sessions",
+    "sidePanel",
+    "storage",
+    "tabGroups",
+    "tabs"
+  ],
+  "optional_permissions": [
+    "bookmarks",
+    "clipboardRead"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "icons": {
+    "16": "resources/icons/chrome/16.png",
+    "32": "resources/icons/chrome/32.png",
+    "48": "resources/icons/chrome/48.png",
+    "128": "resources/icons/chrome/128.png"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "__MSG_sidebarTitle__",
+    "default_icon": {
+      "16": "resources/icons/chrome/toolbar-16.png",
+      "32": "resources/icons/chrome/toolbar-32.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidebar/sidebar.html"
+  },
+  "commands": {
+    "_execute_action": {
+      "description": "__MSG_sidebarToggleDescription__",
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      }
+    },
+    "toggleTreeCollapsed": {
+      "description": "__MSG_command_toggleTreeCollapsed__",
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      }
+    },
+    "simulateUpOnTree": {
+      "description": "__MSG_command_simulateUpOnTree__",
+      "suggested_key": {
+        "default": "Alt+Shift+Up",
+        "mac": "MacCtrl+Shift+Up"
+      }
+    },
+    "simulateDownOnTree": {
+      "description": "__MSG_command_simulateDownOnTree__",
+      "suggested_key": {
+        "default": "Alt+Shift+Down",
+        "mac": "MacCtrl+Shift+Down"
+      }
+    },
+    "reloadTree": {
+      "description": "__MSG_context_reloadTree_command__"
+    },
+    "reloadDescendants": {
+      "description": "__MSG_context_reloadDescendants_command__"
+    },
+    "toggleMuteTree": {
+      "description": "__MSG_context_toggleMuteTree_command__"
+    },
+    "toggleMuteDescendants": {
+      "description": "__MSG_context_toggleMuteDescendants_command__"
+    },
+    "unloadTree": {
+      "description": "__MSG_context_unloadTree_command__"
+    },
+    "unloadDescendants": {
+      "description": "__MSG_context_unloadDescendants_command__"
+    },
+    "closeTree": {
+      "description": "__MSG_context_closeTree_command__"
+    },
+    "closeDescendants": {
+      "description": "__MSG_context_closeDescendants_command__"
+    },
+    "closeOthers": {
+      "description": "__MSG_context_closeOthers_command__"
+    },
+    "toggleSticky": {
+      "description": "__MSG_context_toggleSticky_command__"
+    },
+    "collapseTree": {
+      "description": "__MSG_context_collapseTree_command__"
+    },
+    "collapseTreeRecursively": {
+      "description": "__MSG_context_collapseTreeRecursively_command__"
+    },
+    "collapseAll": {
+      "description": "__MSG_context_collapseAll_command__"
+    },
+    "expandTree": {
+      "description": "__MSG_context_expandTree_command__"
+    },
+    "expandTreeRecursively": {
+      "description": "__MSG_context_expandTreeRecursively_command__"
+    },
+    "expandAll": {
+      "description": "__MSG_context_expandAll_command__"
+    },
+    "toggleTreeCollapsedRecursively": {
+      "description": "__MSG_command_toggleTreeCollapsedRecursively__"
+    },
+    "bookmarkTree": {
+      "description": "__MSG_context_bookmarkTree_command__"
+    },
+    "newIndependentTab": {
+      "description": "__MSG_tabbar_newTabButton_tooltip__: __MSG_tabbar_newTabAction_independent_command__"
+    },
+    "newChildTab": {
+      "description": "__MSG_tabbar_newTabButton_tooltip__: __MSG_tabbar_newTabAction_child_command__"
+    },
+    "newChildTabTop": {
+      "description": "__MSG_tabbar_newTabButton_tooltip__: __MSG_tabbar_newTabAction_childTop_command__"
+    },
+    "newChildTabEnd": {
+      "description": "__MSG_tabbar_newTabButton_tooltip__: __MSG_tabbar_newTabAction_childEnd_command__"
+    },
+    "newSiblingTab": {
+      "description": "__MSG_tabbar_newTabButton_tooltip__: __MSG_tabbar_newTabAction_sibling_command__"
+    },
+    "newNextSiblingTab": {
+      "description": "__MSG_tabbar_newTabButton_tooltip__: __MSG_tabbar_newTabAction_nextSibling_command__"
+    },
+    "tabMoveUp": {
+      "description": "__MSG_command_tabMoveUp__"
+    },
+    "treeMoveUp": {
+      "description": "__MSG_command_treeMoveUp__"
+    },
+    "tabMoveDown": {
+      "description": "__MSG_command_tabMoveDown__"
+    },
+    "treeMoveDown": {
+      "description": "__MSG_command_treeMoveDown__"
+    },
+    "tabMoveStart": {
+      "description": "__MSG_command_tabMoveStart__"
+    },
+    "treeMoveStart": {
+      "description": "__MSG_command_treeMoveStart__"
+    },
+    "tabMoveEnd": {
+      "description": "__MSG_command_tabMoveEnd__"
+    },
+    "treeMoveEnd": {
+      "description": "__MSG_command_treeMoveEnd__"
+    },
+    "focusPrevious": {
+      "description": "__MSG_command_focusPrevious__"
+    },
+    "focusPreviousSilently": {
+      "description": "__MSG_command_focusPreviousSilently__"
+    },
+    "focusNext": {
+      "description": "__MSG_command_focusNext__"
+    },
+    "focusNextSilently": {
+      "description": "__MSG_command_focusNextSilently__"
+    },
+    "focusParent": {
+      "description": "__MSG_command_focusParent__"
+    },
+    "focusParentOrCollapse": {
+      "description": "__MSG_command_focusParentOrCollapse__"
+    },
+    "focusFirstChild": {
+      "description": "__MSG_command_focusFirstChild__"
+    },
+    "focusFirstChildOrExpand": {
+      "description": "__MSG_command_focusFirstChildOrExpand__"
+    },
+    "focusLastChild": {
+      "description": "__MSG_command_focusLastChild__"
+    },
+    "focusPreviousSibling": {
+      "description": "__MSG_command_focusPreviousSibling__"
+    },
+    "focusNextSibling": {
+      "description": "__MSG_command_focusNextSibling__"
+    },
+    "simulateLeftOnTree": {
+      "description": "__MSG_command_simulateLeftOnTree__"
+    },
+    "simulateRightOnTree": {
+      "description": "__MSG_command_simulateRightOnTree__"
+    },
+    "tabbarUp": {
+      "description": "__MSG_command_tabbarUp__"
+    },
+    "tabbarPageUp": {
+      "description": "__MSG_command_tabbarPageUp__"
+    },
+    "tabbarHome": {
+      "description": "__MSG_command_tabbarHome__"
+    },
+    "tabbarDown": {
+      "description": "__MSG_command_tabbarDown__"
+    },
+    "tabbarPageDown": {
+      "description": "__MSG_command_tabbarPageDown__"
+    },
+    "tabbarEnd": {
+      "description": "__MSG_command_tabbarEnd__"
+    },
+    "toggleSubPanel": {
+      "description": "__MSG_command_toggleSubPanel__"
+    },
+    "switchSubPanel": {
+      "description": "__MSG_command_switchSubPanel__"
+    },
+    "increaseSubPanel": {
+      "description": "__MSG_command_increaseSubPanel__"
+    },
+    "decreaseSubPanel": {
+      "description": "__MSG_command_decreaseSubPanel__"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "sidebar/sidebar.html"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "use_dynamic_url": true
+    }
+  ],
+  "default_locale": "en"
+}
