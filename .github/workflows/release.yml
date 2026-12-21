@@ -37,7 +37,7 @@ jobs:
       should_release: ${{ steps.ver.outputs.should_release }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify version consistency and compare against existing git tags
         id: ver
@@ -72,7 +72,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository with submodules
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
