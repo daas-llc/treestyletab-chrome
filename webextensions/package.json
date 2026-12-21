@@ -11,7 +11,7 @@
     "@babel/core": "^7.26.0",
     "@babel/eslint-parser": "^7.25.9",
     "@eslint/compat": "^1.2.4",
-    "@prantlf/jsonlint": "^16.1.0",
+    "@prantlf/jsonlint": "^17.0.1",
     "@resvg/resvg-js": "^2.6.2",
     "babel-plugin-module-resolver": "^5.0.0",
     "confusing-browser-globals": "^1.0.11",
