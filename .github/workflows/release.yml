@@ -12,6 +12,7 @@ on:
         default: draft
         options:
           - draft
+          - staged
           - publish
 
 permissions:
@@ -127,17 +128,18 @@ jobs:
         with:
           name: release-zip
 
-      - name: Upload package via Chrome Web Store Publish API
+      - name: Upload package via Chrome Web Store API v2
         env:
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
           CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
           CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
           CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
           CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
-          PUBLISH_MODE: ${{ github.event.inputs.publish_mode || 'draft' }}
+          PUBLISH_MODE: ${{ github.event.inputs.publish_mode || vars.CWS_PUBLISH_MODE || 'draft' }}
         run: |
           set -euo pipefail
-          if [ -z "$CWS_EXTENSION_ID" ] || [ -z "$CWS_CLIENT_ID" ] || [ -z "$CWS_CLIENT_SECRET" ] || [ -z "$CWS_REFRESH_TOKEN" ]; then
-            echo "::notice::Chrome Web Store secrets are not configured yet; skipping CWS upload. Configure CWS_EXTENSION_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET, and CWS_REFRESH_TOKEN in repository/environment secrets to enable automated uploads."
+          if [ -z "$CWS_PUBLISHER_ID" ] || [ -z "$CWS_EXTENSION_ID" ] || [ -z "$CWS_CLIENT_ID" ] || [ -z "$CWS_CLIENT_SECRET" ] || [ -z "$CWS_REFRESH_TOKEN" ]; then
+            echo "::notice::Chrome Web Store secrets are not configured yet; skipping CWS upload. Configure CWS_PUBLISHER_ID, CWS_EXTENSION_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET, and CWS_REFRESH_TOKEN in repository or 'production' environment secrets to enable automated uploads."
             exit 0
           fi
 
@@ -152,26 +154,60 @@ jobs:
             exit 1
           fi
 
-          echo "Uploading treestyletab-chrome.zip to Chrome Web Store item ${CWS_EXTENSION_ID}..."
-          UPLOAD_RESPONSE="$(curl -fsS -X PUT \
+          BASE_ITEM_URL="https://chromewebstore.googleapis.com/v2/publishers/${CWS_PUBLISHER_ID}/items/${CWS_EXTENSION_ID}"
+          UPLOAD_URL="https://chromewebstore.googleapis.com/upload/v2/publishers/${CWS_PUBLISHER_ID}/items/${CWS_EXTENSION_ID}:upload"
+
+          echo "Uploading treestyletab-chrome.zip to Chrome Web Store item ${CWS_EXTENSION_ID} (publisher ${CWS_PUBLISHER_ID})..."
+          UPLOAD_RESPONSE="$(curl -fsS -X POST \
             -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-            -H "x-goog-api-version: 2" \
             -T treestyletab-chrome.zip \
-            "https://www.googleapis.com/upload/chromewebstore/v1.1/items/${CWS_EXTENSION_ID}")"
+            "$UPLOAD_URL")"
           echo "$UPLOAD_RESPONSE" | jq .
-          UPLOAD_STATE="$(echo "$UPLOAD_RESPONSE" | jq -r '.uploadState')"
-          if [ "$UPLOAD_STATE" != "SUCCESS" ]; then
-            echo "ERROR: CWS upload returned state '${UPLOAD_STATE}'."
+          UPLOAD_STATE="$(echo "$UPLOAD_RESPONSE" | jq -r '.uploadState // empty')"
+
+          if [ "$UPLOAD_STATE" = "IN_PROGRESS" ]; then
+            echo "Upload processing asynchronously; polling :fetchStatus..."
+            for attempt in $(seq 1 18); do
+              sleep 10
+              STATUS_RESPONSE="$(curl -fsS -X GET \
+                -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+                "${BASE_ITEM_URL}:fetchStatus")"
+              echo "Status check ${attempt}:"
+              echo "$STATUS_RESPONSE" | jq .
+              UPLOAD_STATE="$(echo "$STATUS_RESPONSE" | jq -r '.lastAsyncUploadState // empty')"
+              if [ "$UPLOAD_STATE" = "SUCCEEDED" ] || [ "$UPLOAD_STATE" = "FAILED" ]; then
+                break
+              fi
+            done
+          fi
+
+          if [ "$UPLOAD_STATE" != "SUCCEEDED" ]; then
+            echo "ERROR: CWS upload ended with state '${UPLOAD_STATE}'."
             exit 1
           fi
 
-          if [ "$PUBLISH_MODE" = "publish" ]; then
-            echo "Publishing uploaded package..."
-            curl -fsS -X POST \
-              -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-              -H "x-goog-api-version: 2" \
-              -H "Content-Length: 0" \
-              "https://www.googleapis.com/chromewebstore/v1.1/items/${CWS_EXTENSION_ID}/publish" | jq .
-          else
-            echo "Draft upload complete (PUBLISH_MODE=${PUBLISH_MODE}). Review and submit in the Chrome Web Store Developer Console."
-          fi
+          case "$PUBLISH_MODE" in
+            publish)
+              echo "Submitting uploaded package for review & immediate publish (DEFAULT_PUBLISH)..."
+              curl -fsS -X POST \
+                -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+                -H "Content-Type: application/json" \
+                -d '{"publishType":"DEFAULT_PUBLISH"}' \
+                "${BASE_ITEM_URL}:publish" | jq .
+              ;;
+            staged)
+              echo "Submitting uploaded package for review & staged publish (STAGED_PUBLISH)..."
+              curl -fsS -X POST \
+                -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+                -H "Content-Type: application/json" \
+                -d '{"publishType":"STAGED_PUBLISH"}' \
+                "${BASE_ITEM_URL}:publish" | jq .
+              ;;
+            draft)
+              echo "Draft upload complete (PUBLISH_MODE=${PUBLISH_MODE}). Review and submit in the Chrome Web Store Developer Dashboard."
+              ;;
+            *)
+              echo "ERROR: Unsupported PUBLISH_MODE '${PUBLISH_MODE}' (expected draft, staged, or publish)."
+              exit 1
+              ;;
+          esac

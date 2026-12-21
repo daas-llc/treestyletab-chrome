@@ -459,7 +459,7 @@ export const kIN_CONTENT_PANEL_RENDER_IN_ANYWHERE = kIN_CONTENT_PANEL_RENDER_IN_
 
 export const kAGGRESSIVE_OPENER_TAB_DETECTION_RULES_WITH_URL = [
   { opener: /^about:addons/,
-    child:  /^https:\/\/addons.mozilla.org\/([^\/]+\/)?[^\/]+\/search\// }
+    child:  /^https:\/\/addons\.mozilla\.org\/([^\/]+\/)?[^\/]+\/search\// }
 ];
 
 export const kNOTIFICATION_DEFAULT_ICON = '/resources/icons/chrome/128.png';

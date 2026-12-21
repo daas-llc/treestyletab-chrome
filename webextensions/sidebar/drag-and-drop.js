@@ -144,7 +144,7 @@ function setDragData(dragData) {
 /* helpers */
 
 function getDragDataFromOneItem(item, options = {}) {
-  const sessionId = `${Date.now()}-${Math.floor(Math.random() * 65000)}`;
+  const sessionId = `${Date.now()}-${crypto.getRandomValues(new Uint16Array(1))[0]}`;
   if (!item)
     return {
       tab:            null,
