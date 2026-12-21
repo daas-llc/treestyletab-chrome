@@ -1,6 +1,6 @@
 PACKAGE_NAME = treestyletab-chrome
 
-.PHONY: all chrome zip dist update_extlib lint format knip fix_locale_errors prepare-test prepare-unit-test test-unit icons
+.PHONY: all chrome zip dist update_extlib lint format knip fix_locale_errors prepare-test prepare-unit-test test-unit icons check-version set-version
 
 all: chrome zip
 
@@ -42,3 +42,11 @@ prepare-unit-test:
 # Unit tests of internal modules (no browser required)
 test-unit: prepare-test prepare-unit-test
 	node tests/unit/run.js
+
+# Verify version stays in sync with webextensions/manifest.json (single source of truth)
+check-version:
+	node webextensions/tools/version.mjs check
+
+# Update extension version across manifest.json, package files, and CHROMEWEBSTORE.md
+set-version:
+	node webextensions/tools/version.mjs set "$(VERSION)"

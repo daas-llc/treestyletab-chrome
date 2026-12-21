@@ -46,7 +46,7 @@ SUPPORT
 Questions, bug reports, or feature requests: https://github.com/daas-llc/treestyletab-chrome/issues
 Security reports: contact@daas.llc
 
-Version 4.5.1 — Initial Chrome Web Store release.
+Version 0.1.0 — Initial Chrome Web Store release.
 
 **Category** `[REQUIRED]`
 Productivity
@@ -145,7 +145,7 @@ https://github.com/daas-llc/treestyletab-chrome
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 4.5.1 | 2026-12-21 | Initial Chrome Web Store release (MV3 port based on upstream Tree Style Tab v4.5.1) | Draft |
+| 0.1.0 | 2026-12-21 | Initial Chrome Web Store release (MV3 port based on upstream Tree Style Tab v4.5.1) | Draft |
 
 ## Review Notes
 

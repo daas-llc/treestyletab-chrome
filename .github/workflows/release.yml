@@ -33,12 +33,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Compare manifest version against existing git tags
+      - name: Verify version consistency and compare against existing git tags
         id: ver
         env:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
+          node webextensions/tools/version.mjs check
           VERSION="$(jq -r '.version' webextensions/manifest.json)"
           TAG="v${VERSION}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"

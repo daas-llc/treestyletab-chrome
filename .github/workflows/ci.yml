@@ -38,6 +38,9 @@ jobs:
           npm --prefix webextensions ci
           npm --prefix tests ci
 
+      - name: Verify version consistency
+        run: make check-version
+
       - name: Run linters
         run: make lint
 
