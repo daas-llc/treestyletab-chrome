@@ -18,7 +18,7 @@ icons:
 update_extlib:
 	cd webextensions && $(MAKE) $@
 
-lint:
+lint: prepare-test
 	cd webextensions && $(MAKE) $@
 	cd tests && ../webextensions/node_modules/.bin/eslint . --report-unused-disable-directives
 	./webextensions/node_modules/.bin/jsonlint --quiet tests/package.json
