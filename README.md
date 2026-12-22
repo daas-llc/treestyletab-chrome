@@ -109,9 +109,10 @@ All listing copy, asset tracking, permission justifications, and privacy disclos
    make lint && make knip && make test-unit && make all
    ```
    This produces `treestyletab-chrome.zip` at the repository root (contains only runtime extension files — no `node_modules`, tests, docs, `store-assets/`, or dotfiles).
-2. **Automated release via GitHub Actions:**
-   - Bump `version` in `webextensions/manifest.json` and update `CHROMEWEBSTORE.md` Version History via pull request.
-   - Merging to `main` triggers `.github/workflows/release.yml`, which tags `v<version>`, creates a GitHub Release with `treestyletab-chrome.zip` attached, and (once repository secrets are configured) uploads a draft to the Chrome Web Store via the CWS Publish API.
+2. **Automated release via GitHub Actions (`.github/workflows/ci.yml`):**
+   - Develop on feature branches and merge PRs into `main` to accumulate changes without cutting a release. Every PR runs the `CI` job and uploads an immutable snapshot artifact (`treestyletab-chrome-<version>-snapshot-<sha>` with `SHA256SUMS.txt` and `build-metadata.json`).
+   - Pushes to `main` without a version bump skip building and publishing (since the `v<version>` git tag already exists).
+   - When ready to release, bump the version via `make set-version VERSION=x.y.z`, add a row to `CHROMEWEBSTORE.md` Version History, and merge to `main`. The unified `CI/CD` pipeline builds the immutable release artifact once, verifies its SHA-256 checksum at every stage, creates the `v<version>` GitHub Release, checks Chrome Web Store API v2 `:fetchStatus` (skipping cleanly with success if that version is already published or submitted), and uploads/publishes the package.
 3. **Permissions summary:**
    - Required: `activeTab`, `contextMenus`, `favicon`, `notifications`, `readingList`, `scripting`, `search`, `sessions`, `sidePanel`, `storage`, `tabGroups`, `tabs`.
    - Optional: `bookmarks`, `clipboardRead`, and host permission `<all_urls>` (never requested at install time).
