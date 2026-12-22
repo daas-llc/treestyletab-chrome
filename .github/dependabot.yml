@@ -17,6 +17,16 @@ updates:
       # eslint-import-resolver-babel-module@5.3.2 (latest) peers strictly on @babel/core@^7.0.0-0.
       - dependency-name: "@babel/core"
         update-types: ["version-update:semver-major"]
+      # @babel/eslint-parser@8.x peers strictly on @babel/core@^8.0.0 (blocked by the rule above).
+      - dependency-name: "@babel/eslint-parser"
+        update-types: ["version-update:semver-major"]
+      # eslint-plugin-import@2.32.0 (latest) and @babel/eslint-parser@7.x peer on eslint <= 9.x.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      # CodeMirror 6 removes lib/codemirror.{js,css}, mode/css/css.js, theme/*.css, and window.CodeMirror.
+      # Upgrading requires a bundler and rewriting webextensions/options/init.js, options.css, and Makefile.
+      - dependency-name: "codemirror"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /tests
