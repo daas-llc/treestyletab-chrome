@@ -26,7 +26,7 @@
     "webextensions-lib-event-listener-manager": "github:piroor/webextensions-lib-event-listener-manager#c18bff760779aaff8a779f0a1df762a69af9a79a"
   },
   "dependencies": {
-    "codemirror": "^5.57.0"
+    "codemirror": "^6.0.2"
   },
   "overrides": {
     "minimist": ">=1.2.6",
