@@ -37,7 +37,7 @@ jobs:
       should_release: ${{ steps.ver.outputs.should_release }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify version consistency and compare against existing git tags
         id: ver
@@ -72,13 +72,13 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository with submodules
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -113,7 +113,7 @@ jobs:
           fi
 
       - name: Upload package artifact for CWS deploy
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-zip
           path: treestyletab-chrome.zip
@@ -129,7 +129,7 @@ jobs:
     environment: production
     steps:
       - name: Download release package
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-zip
 

@@ -46,7 +46,7 @@ SUPPORT
 Questions, bug reports, or feature requests: https://github.com/daas-llc/treestyletab-chrome/issues
 Security reports: contact@daas.llc
 
-Version 0.1.1 — Security hardening and dependency updates.
+Version 0.1.2 — Dependency, CI/CD, and tooling maintenance updates.
 
 **Category** `[REQUIRED]`
 Productivity
@@ -145,6 +145,7 @@ https://github.com/daas-llc/treestyletab-chrome
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 0.1.2 | 2026-12-21 | Dependency and CI/CD maintenance: upgraded @eslint/compat to 2.1.1, knip to 6.x, and GitHub Actions (checkout v7, setup-node v7, upload-artifact v7, download-artifact v8); pinned @babel/core to 7.x in Dependabot for peer compatibility | Draft |
 | 0.1.1 | 2026-12-21 | Security fixes (CodeQL findings resolved), dependency updates (including DOMPurify 3.5.2), and automated Chrome Web Store API v2 release pipeline | Draft |
 | 0.1.0 | 2026-12-21 | Initial Chrome Web Store release (MV3 port based on upstream Tree Style Tab v4.5.1) | Draft |
 
