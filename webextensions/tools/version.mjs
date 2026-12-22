@@ -44,10 +44,6 @@ function checkVersion() {
   if (lock.packages?.['']?.version !== version)
     errors.push(`webextensions/package-lock.json packages[""].version (${lock.packages?.['']?.version}) does not match manifest.json (${version})`);
 
-  const listingPattern = new RegExp(`^Version ${escapeRegExp(version)} —`, 'm');
-  if (!listingPattern.test(cwsDoc))
-    errors.push(`CHROMEWEBSTORE.md store listing is missing "Version ${version} —"`);
-
   const historyPattern = new RegExp(`^\\|\\s*${escapeRegExp(version)}\\s*\\|`, 'm');
   if (!historyPattern.test(cwsDoc))
     errors.push(`CHROMEWEBSTORE.md Version History is missing a row for "${version}"`);
@@ -85,23 +81,12 @@ function setVersion(nextVersion) {
     lock.packages[''].version = nextVersion;
   writeJson(PACKAGE_LOCK_PATH, lock);
 
-  const cwsDoc = fs.readFileSync(CWS_DOC_PATH, 'utf8');
-  const listingLineRegex = /^Version \d+\.\d+\.\d+(?:\.\d+)? —/m;
-  if (!listingLineRegex.test(cwsDoc)) {
-    console.error('Warning: could not find "Version X.Y.Z —" listing line in CHROMEWEBSTORE.md');
-  }
-  else {
-    const updatedDoc = cwsDoc.replace(listingLineRegex, `Version ${nextVersion} —`);
-    fs.writeFileSync(CWS_DOC_PATH, updatedDoc, 'utf8');
-  }
-
   const latestDoc = fs.readFileSync(CWS_DOC_PATH, 'utf8');
   const historyPattern = new RegExp(`^\\|\\s*${escapeRegExp(nextVersion)}\\s*\\|`, 'm');
   console.log(`Updated version: ${previousVersion} -> ${nextVersion}`);
   console.log('  - webextensions/manifest.json');
   console.log('  - webextensions/package.json');
   console.log('  - webextensions/package-lock.json');
-  console.log('  - CHROMEWEBSTORE.md (store listing line)');
   if (!historyPattern.test(latestDoc))
     console.log(`\nReminder: add a Version History row for "${nextVersion}" in CHROMEWEBSTORE.md before running "make check-version".`);
 }

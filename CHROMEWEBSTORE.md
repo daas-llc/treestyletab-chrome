@@ -1,6 +1,7 @@
 # Chrome Web Store Listing — Tree Style Tab for Chrome
 
-> Last Updated: 2026-12-21
+> Last Updated: 2026-12-22
+> Note: Chrome Web Store API v2 only uploads extension packages — store listing text, screenshots, and privacy disclosures are updated manually in the Chrome Web Store Developer Dashboard. Keep the Detailed Description below version-agnostic so this doc stays in sync automatically across releases.
 
 ## Store Listing
 
@@ -46,7 +47,8 @@ SUPPORT
 Questions, bug reports, or feature requests: https://github.com/daas-llc/treestyletab-chrome/issues
 Security reports: contact@daas.llc
 
-Version 0.1.2 — Dependency, CI/CD, and tooling maintenance updates.
+RELEASE NOTES
+View full release history and changelogs: https://github.com/daas-llc/treestyletab-chrome/releases
 
 **Category** `[REQUIRED]`
 Productivity
