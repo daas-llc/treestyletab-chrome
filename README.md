@@ -105,9 +105,11 @@ Restart your AI client or MCP server after loading `.mcp.json` so extension tool
 All listing copy, asset tracking, permission justifications, and privacy disclosures live in [CHROMEWEBSTORE.md](./CHROMEWEBSTORE.md) and [PRIVACY.md](./PRIVACY.md).
 
 1. **Build and verify the release package:**
+
    ```bash
    make lint && make knip && make test-unit && make all
    ```
+
    This produces `treestyletab-chrome.zip` at the repository root (contains only runtime extension files — no `node_modules`, tests, docs, `store-assets/`, or dotfiles).
 2. **Automated release via GitHub Actions (`.github/workflows/ci.yml`):**
    - Develop on feature branches and merge PRs into `main` to accumulate changes without cutting a release. Every PR runs the `CI` job and uploads an immutable snapshot artifact (`treestyletab-chrome-<version>-snapshot-<sha>` with `SHA256SUMS.txt` and `build-metadata.json`).

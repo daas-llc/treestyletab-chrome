@@ -8,10 +8,10 @@ All security-related issues in **Tree Style Tab for Chrome** are handled with th
 
 Security fixes are prioritized for the latest release published on `main` and the Chrome Web Store.
 
-| Version | Supported |
-| ------- | --------- |
-| Latest (`main` / Chrome Web Store) | Yes |
-| Older versions | No (please update to the latest release) |
+| Version                            | Supported                                |
+| ---------------------------------- | ---------------------------------------- |
+| Latest (`main` / Chrome Web Store) | Yes                                      |
+| Older versions                     | No (please update to the latest release) |
 
 ## Reporting a Vulnerability
 
@@ -39,33 +39,40 @@ Please include as much of the following information as possible so we can invest
 
 ```markdown
 ### Security Issue Type
+
 <!-- e.g., XSS, CSP bypass, privilege escalation, external API bypass,
      Incognito/privacy leak, confused deputy, dependency/supply chain, DoS -->
 
 ### Severity & Impact
+
 <!-- Who is affected, what can an attacker achieve, and what preconditions apply?
      (e.g., malicious website, compromised renderer, rogue external extension, local user) -->
 
 ### Affected Version & Component
+
 - Extension version:
 - Chrome version & OS:
 - Affected file(s) / feature(s):
 
 ### Reproduction Steps
-1. 
-2. 
-3. 
+
+1.
+2.
+3.
 
 ### Proof of Concept / Evidence
+
 <!-- Minimal PoC code, screenshots, console logs, or error output -->
 
 ### Patch Identified?
+
 - [ ] Yes (describe the proposed fix or attach a patch/diff below)
 - [ ] No
 
 ### Proposed Remediation (if applicable)
 
 ### Additional Context
+
 <!-- Related CWE/CVE IDs, upstream Tree Style Tab impact, disclosure timeline,
      or preferred attribution credit name/handle -->
 ```

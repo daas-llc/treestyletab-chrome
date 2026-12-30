@@ -1,0 +1,15 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "extends": ["@daas-llc/ts-sdk/biome/extension"],
+  "files": {
+    "includes": [
+      "!!**/submodules",
+      "!!**/webextensions",
+      "!!**/tests",
+      "!!**/licenses",
+      "!!**/demo",
+      "!!**/dist",
+      "!!**/*.md"
+    ]
+  }
+}

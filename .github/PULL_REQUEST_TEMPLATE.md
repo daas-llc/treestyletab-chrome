@@ -6,18 +6,23 @@
 -->
 
 ## Description
-1. 
+
+1.
 
 ## Motivation
-1. 
+
+1.
 
 ## Testing Done
-1. 
+
+1.
 
 ## Backwards Compatibility
-1. 
+
+1.
 
 ## Release & Hygiene Checklist
+
 - [ ] `make lint`, `make test-unit`, and `make all` pass locally (`make knip` reviewed if applicable)
 - [ ] Updated `CHROMEWEBSTORE.md` / `PRIVACY.md` if permissions, storage, or user-facing behavior changed
 - [ ] Verified no Incognito data leakage, `eval`/`new Function`, or unvalidated messaging handlers were introduced
