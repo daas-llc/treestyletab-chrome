@@ -35,12 +35,14 @@ Whether you are a human contributor or an AI coding agent working in this reposi
 
 1. **Read before modifying:** Inspect neighboring modules and `webextensions/compat/` before adding new helpers or changing behavior.
 2. **Verify locally before opening a PR:**
+
    ```bash
    make lint
    make knip       # advisory dead-code check
    make test-unit
    make all
    ```
+
    Confirm `treestyletab-chrome.zip` contains only runtime extension files (no tests, docs, dotfiles, or `store-assets/`).
 3. **Keep store & privacy docs in sync:** Whenever a change modifies `webextensions/manifest.json` permissions, storage/sync behavior, data handling, or user-facing features, update [CHROMEWEBSTORE.md](./CHROMEWEBSTORE.md) and [PRIVACY.md](./PRIVACY.md) in the same PR.
 4. **Never commit secrets or internal scratch files:** Do not commit credentials, tokens, `.env` files, or private local analysis artifacts.
@@ -53,7 +55,7 @@ Write commits and pull requests for a human code reviewer who has no context on 
 
 - Use an **active voice**, stay concise, remove filler words, and express ideas affirmatively.
 - Bridge high-level user/system impact to concrete code identifiers (file paths, functions, classes).
-- Avoid vague summaries like "updated code" or "fixed bug." Explain *what* changed, *why* it matters, and *how* it works.
+- Avoid vague summaries like "updated code" or "fixed bug." Explain _what_ changed, _why_ it matters, and _how_ it works.
 - Follow the repository message template (matching `~/.gitmessage`):
 
 ```text
