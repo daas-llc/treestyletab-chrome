@@ -29,6 +29,7 @@
     "codemirror": "^5.57.0"
   },
   "overrides": {
+    "glob": ">=13.0.7",
     "minimist": ">=1.2.6",
     "@prantlf/jsonlint": {
       "ajv": "^8.18.0"
