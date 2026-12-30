@@ -42,7 +42,7 @@ Store-ready screenshots (1280×800 PNG) are kept in `store-assets/` (excluded fr
 
 ## Build
 
-Requirements: `git`, `node` (>= 20), `npm`, `jq`, `zip`, `make`.
+Requirements: `git`, `node` (>= 26), `npm`, `jq`, `zip`, `make`.
 
 ```bash
 # Build both unpacked directory (dist/chrome/) and Chrome Web Store package (treestyletab-chrome.zip)
